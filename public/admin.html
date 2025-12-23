@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRON Admin Panel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0a0a0f;
+      color: #00ffff;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(180deg, #1a1a2e 0%, #0a0a0f 100%);
+      padding: 20px 30px;
+      border-bottom: 2px solid #00ffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    .header-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: transparent;
+      border: 2px solid #00ffff;
+      color: #00ffff;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: #00ffff;
+      color: #0a0a0f;
+      box-shadow: 0 0 20px #00ffff;
+    }
+
+    .btn-reset {
+      border-color: #ff6600;
+      color: #ff6600;
+    }
+
+    .btn-reset:hover {
+      background: #ff6600;
+      box-shadow: 0 0 20px #ff6600;
+    }
+
+    .main {
+      display: flex;
+      height: calc(100vh - 80px);
+    }
+
+    .controls {
+      width: 400px;
+      padding: 20px;
+      overflow-y: auto;
+      border-right: 1px solid #1a1a2e;
+    }
+
+    .preview {
+      flex: 1;
+      position: relative;
+    }
+
+    #preview-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .section {
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #ff6600;
+      margin-bottom: 15px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #1a1a2e;
+    }
+
+    .control-group {
+      margin-bottom: 15px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .control-value {
+      color: #fff;
+      font-family: monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      background: #1a1a2e;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #00ffff;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 10px #00ffff;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: #00ffff;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 10px #00ffff;
+      border: none;
+    }
+
+    .status {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background: rgba(0, 255, 255, 0.1);
+      border: 1px solid #00ffff;
+      border-radius: 4px;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .status.show {
+      opacity: 1;
+    }
+
+    .status.error {
+      border-color: #ff0000;
+      color: #ff0000;
+      background: rgba(255, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>TRON Admin Panel</h1>
+    <div class="header-buttons">
+      <button class="btn btn-reset" onclick="resetConfig()">Reset Defaults</button>
+      <button class="btn" onclick="saveConfig()">Apply Changes</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="controls">
+      <div class="section">
+        <div class="section-title">Light Cycle</div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Scale</span>
+            <span class="control-value" id="cycleScale-value">0.3</span>
+          </div>
+          <input type="range" id="cycleScale" min="0.1" max="1" step="0.05" value="0.3">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Speed</span>
+            <span class="control-value" id="cycleSpeed-value">20</span>
+          </div>
+          <input type="range" id="cycleSpeed" min="5" max="50" step="1" value="20">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Headlight Intensity</span>
+            <span class="control-value" id="headlightIntensity-value">1.5</span>
+          </div>
+          <input type="range" id="headlightIntensity" min="0" max="5" step="0.1" value="1.5">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Headlight Distance</span>
+            <span class="control-value" id="headlightDistance-value">10</span>
+          </div>
+          <input type="range" id="headlightDistance" min="1" max="30" step="1" value="10">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Engine Glow</span>
+            <span class="control-value" id="engineGlowIntensity-value">1.0</span>
+          </div>
+          <input type="range" id="engineGlowIntensity" min="0" max="3" step="0.1" value="1.0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Trail Light</span>
+            <span class="control-value" id="trailLightIntensity-value">0.8</span>
+          </div>
+          <input type="range" id="trailLightIntensity" min="0" max="3" step="0.1" value="0.8">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Trail</div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Height</span>
+            <span class="control-value" id="trailHeight-value">0.8</span>
+          </div>
+          <input type="range" id="trailHeight" min="0.2" max="5" step="0.1" value="0.8">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Width</span>
+            <span class="control-value" id="trailWidth-value">0.15</span>
+          </div>
+          <input type="range" id="trailWidth" min="0.05" max="1" step="0.05" value="0.15">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Glow Intensity</span>
+            <span class="control-value" id="trailGlowIntensity-value">0.3</span>
+          </div>
+          <input type="range" id="trailGlowIntensity" min="0.1" max="3" step="0.1" value="0.3">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Gameplay</div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Collision Radius</span>
+            <span class="control-value" id="collisionRadius-value">0.5</span>
+          </div>
+          <input type="range" id="collisionRadius" min="0.1" max="2" step="0.1" value="0.5">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Rendering</div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Bloom Strength</span>
+            <span class="control-value" id="bloomStrength-value">0.4</span>
+          </div>
+          <input type="range" id="bloomStrength" min="0" max="3" step="0.1" value="0.4">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Bloom Radius</span>
+            <span class="control-value" id="bloomRadius-value">0.4</span>
+          </div>
+          <input type="range" id="bloomRadius" min="0" max="2" step="0.1" value="0.4">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Bloom Threshold</span>
+            <span class="control-value" id="bloomThreshold-value">0.1</span>
+          </div>
+          <input type="range" id="bloomThreshold" min="0" max="1" step="0.05" value="0.1">
+        </div>
+      </div>
+    </div>
+
+    <div class="preview">
+      <canvas id="preview-canvas"></canvas>
+    </div>
+  </div>
+
+  <div class="status" id="status">Saved!</div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

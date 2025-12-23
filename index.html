@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TRON Light Cycle</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        overflow: hidden;
+        background: #000;
+        font-family: 'Orbitron', 'Segoe UI', sans-serif;
+        color: #00ffff;
+      }
+
+      #game-container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      #ui-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      #ui-overlay > * {
+        pointer-events: auto;
+      }
+
+      #hud {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      #hud .player-list {
+        margin-top: 10px;
+      }
+
+      #hud .player {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0;
+      }
+
+      #hud .player-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+      }
+
+      #hud .player.dead {
+        opacity: 0.4;
+        text-decoration: line-through;
+      }
+
+      #lobby {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 20, 40, 0.9);
+        border: 2px solid #00ffff;
+        padding: 40px;
+        min-width: 400px;
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+      }
+
+      #lobby h1 {
+        text-align: center;
+        font-size: 32px;
+        margin-bottom: 30px;
+        text-shadow: 0 0 20px #00ffff;
+      }
+
+      #lobby input, #lobby button {
+        width: 100%;
+        padding: 12px 20px;
+        margin: 8px 0;
+        border: 1px solid #00ffff;
+        background: rgba(0, 50, 80, 0.5);
+        color: #00ffff;
+        font-family: inherit;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        outline: none;
+        transition: all 0.2s;
+      }
+
+      #lobby input:focus {
+        background: rgba(0, 80, 120, 0.5);
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+      }
+
+      #lobby button {
+        cursor: pointer;
+        margin-top: 20px;
+      }
+
+      #lobby button:hover {
+        background: rgba(0, 255, 255, 0.2);
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+      }
+
+      #lobby .room-list {
+        max-height: 200px;
+        overflow-y: auto;
+        margin: 20px 0;
+      }
+
+      #lobby .room {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 15px;
+        border: 1px solid rgba(0, 255, 255, 0.3);
+        margin: 5px 0;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      #lobby .room:hover {
+        background: rgba(0, 255, 255, 0.1);
+        border-color: #00ffff;
+      }
+
+      #countdown {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 120px;
+        font-weight: bold;
+        text-shadow: 0 0 50px #00ffff;
+        animation: pulse 1s ease-in-out infinite;
+        display: none;
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); }
+        50% { transform: translate(-50%, -50%) scale(1.1); }
+      }
+
+      #game-over {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        display: none;
+      }
+
+      #game-over h2 {
+        font-size: 48px;
+        margin-bottom: 20px;
+        text-shadow: 0 0 30px #00ffff;
+      }
+
+      #game-over .winner {
+        font-size: 24px;
+        margin-bottom: 30px;
+      }
+
+      #game-over button {
+        padding: 15px 40px;
+        border: 2px solid #00ffff;
+        background: transparent;
+        color: #00ffff;
+        font-family: inherit;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      #game-over button:hover {
+        background: rgba(0, 255, 255, 0.2);
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+      }
+
+      .loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 24px;
+        text-shadow: 0 0 20px #00ffff;
+      }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="game-container">
+      <div id="ui-overlay">
+        <div id="hud" style="display: none;">
+          <div class="score">PLAYERS ALIVE: <span id="alive-count">0</span></div>
+          <div class="player-list" id="player-list"></div>
+        </div>
+
+        <div id="lobby">
+          <h1>TRON</h1>
+          <input type="text" id="player-name" placeholder="Enter your name" maxlength="15" />
+          <div class="room-list" id="room-list">
+            <div class="loading">Connecting...</div>
+          </div>
+          <button id="create-room">Create Room</button>
+          <button id="quick-play">Quick Play</button>
+        </div>
+
+        <div id="countdown"></div>
+
+        <div id="game-over">
+          <h2>GAME OVER</h2>
+          <div class="winner" id="winner-text"></div>
+          <button id="play-again">Play Again</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
